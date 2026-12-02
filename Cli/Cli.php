@@ -247,8 +247,8 @@ class Cli {
         $migrate = false;
 
         foreach ($files as $migration) {
+            $this->database->pdo()->exec('SET FOREIGN_KEY_CHECKS = 0');
             try {
-                $this->database->pdo()->exec('SET FOREIGN_KEY_CHECKS = 0');
                 require_once $migration;
 
                 $class = substr(basename($migration), 15, -4);
@@ -262,18 +262,24 @@ class Cli {
                     if (!isset($migrations[$class])) {
                         $instance->up();
                         $migrations[$class] = $count + 1;
+                        file_put_contents($json, json_encode($migrations, JSON_PRETTY_PRINT));
+
                         $migrate = true;
                     }
                 } elseif ($param1 === 'rollback') {
                     if (isset($last[$class])) {
                         $instance->down();
                         unset($migrations[$class]);
+                        file_put_contents($json, json_encode($migrations, JSON_PRETTY_PRINT));
+
                         $migrate = true;
                     }
                 } elseif ($param1 === 'reset') {
                     if (isset($migrations[$class])) {
                         $instance->down();
                         unset($migrations[$class]);
+                        file_put_contents($json, json_encode($migrations, JSON_PRETTY_PRINT));
+
                         $migrate = true;
                     }
                 } elseif ($param1 === 'refresh') {
@@ -285,19 +291,23 @@ class Cli {
                         $instance->up();
                         $migrations[$class] = $count + 1;
                     }
+                    file_put_contents($json, json_encode($migrations, JSON_PRETTY_PRINT));
+
                     $migrate = true;
                 } else {
                     return $this->error('✗ Invalid migration command');
                 }
             } catch (Exception $e) {
-                return $this->error('✗ Migration failed [' . $class . ']: ' . $e->getMessage());
+                return $this->error(
+                    '✗ Migration failed [' . $class . ']: ' . $e->getMessage() . "\n" .
+                        $this->write('! Run "php cli migration rollback" to rollback', 'cyan')
+                );
             } finally {
                 $this->database->pdo()->exec('SET FOREIGN_KEY_CHECKS = 1');
             }
         }
 
         if ($migrate) {
-            file_put_contents($json, json_encode($migrations, JSON_PRETTY_PRINT));
             return $this->success('✓ Migration successfully completed');
         } else {
             return $this->info('No valid migrations executed');

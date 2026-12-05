@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Modules\{class};
+
+use App\Core\Abstracts\Policy;
+
+class {class}Policy extends Policy {
+    /**
+     * View any permission (listing)
+     */
+    public function viewAny(?array $user): bool {
+        return $this->hasPermission($user, '{policy}:viewAny');
+    }
+
+    /**
+     * View permission
+     */
+    public function view(?array $user, mixed $model = null): bool {
+        return $this->hasPermission($user, '{policy}:view');
+    }
+
+    /**
+     * Create permission
+     */
+    public function create(?array $user): bool {
+        return $this->hasPermission($user, '{policy}:create');
+    }
+
+    /**
+     * Update permission
+     */
+    public function update(?array $user, mixed $model = null): bool {
+        return $this->hasPermission($user, '{policy}:update');
+    }
+
+    /**
+     * Delete permission
+     */
+    public function delete(?array $user, mixed $model = null): bool {
+        return $this->hasPermission($user, '{policy}:delete');
+    }
+}

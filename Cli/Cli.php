@@ -160,10 +160,13 @@ class Cli {
         }
 
         $this->dir($path);
-        $list = ['Controller', 'Service', 'Repository', 'Request', 'Response'];
+        $list = ['Controller', 'Service', 'Repository', 'Request', 'Response', 'Policy'];
         foreach ($list as $item) {
             $template = file_get_contents('System/Cli/' . $item . '.temp');
             $content = str_replace('{class}', $module, $template);
+            if ($item === 'Policy') {
+                $content = str_replace('{policy}', strtolower($module), $content);
+            }
             file_put_contents($path . '/' . $module . $item . '.php', $content);
         }
 

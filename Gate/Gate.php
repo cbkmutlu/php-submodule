@@ -230,6 +230,27 @@ class Gate {
     }
 
     /**
+     * Kullanıcının verilen scope_type'taki tüm scope_id'leri.
+     * Filtrelenmemiş ham veriden okur — "hangi store'lara erişebilir?" sorusu için.
+     * @return list<int>
+     */
+    public function scopes(string $scopeType): array {
+        $user = $this->request->getUser();
+        if (empty($user) || !isset($user['id'])) {
+            return [];
+        }
+
+        $data = $this->handler->getPermission((int) $user['id']);
+        $ids = [];
+        foreach ($data['roles'] as $role) {
+            if (($role['scope_type'] ?? null) === $scopeType && !empty($role['scope_id'])) {
+                $ids[] = (int) $role['scope_id'];
+            }
+        }
+        return array_values(array_unique($ids));
+    }
+
+    /**
      * Clear user permissions cache
      */
     public function clearUserCache(int $userId): void {
